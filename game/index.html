@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CINDERBELL — Bellfoundry Action Arcade</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="viewport">
+<div id="stage" class="arcade-stage" role="application" aria-label="CINDERBELL Arcade Game">
+  <canvas id="game-canvas" width="1280" height="800"></canvas>
+
+  <header id="hud-top" class="pbar top-bar">
+    <div class="tb wave-blk">
+      <div class="wave-title" id="hud-wave">WAVE 1/10</div>
+      <div class="wave-sub" id="hud-sub">Bellfoundry Courtyard</div>
+    </div>
+    <div class="tdiv"></div>
+    <div class="tb lives-blk">
+      <div class="row"><span class="mlbl">LIVES</span><span id="hud-hearts" class="hearts">♥♥♥</span><span id="hud-credits" class="cred">CREDITS 03</span></div>
+      <div class="rpills"><span class="pill p-g">PARRY</span><span>reflects ×2.5 piercing bolt</span><span class="pill p-r">GRAZE</span><span>builds ×8.0 risk &amp; gold</span></div>
+    </div>
+    <div class="tdiv"></div>
+    <div class="tb meter-blk">
+      <div class="row"><span class="mlbl">HEAT CHAIN</span><span id="hud-chain" class="cval">×1</span><span class="mlbl" style="margin-left:8px">WAVE</span><div class="btrk wtrk"><div id="hud-wave-bar" class="bfill wfill"></div></div></div>
+      <div class="msub" id="hud-wave-rem">8 foes remaining</div>
+    </div>
+    <div class="tdiv"></div>
+    <div class="tb score-blk">
+      <div class="sline"><span id="hud-risk-badge" class="rbadge">×1.0</span><span class="slbl">SCORE</span><span id="hud-score" class="sval">0</span></div>
+      <div class="bline">BEST <span id="hud-best">446,315</span></div>
+    </div>
+  </header>
+
+  <section id="hud-boss" class="boss-plate hidden">
+    <div class="brow">
+      <span id="boss-name" class="btag">THE IRON KILNMASTER</span>
+      <div class="bhptrk"><div id="boss-hp-fill" class="bhpfill"></div><div class="bnotch" style="left:33.3%"></div><div class="bnotch" style="left:66.6%"></div></div>
+    </div>
+    <div class="bsub"><span id="boss-phase" class="bphase">PHASE 1/3</span><span id="boss-desc" class="bdesc">Cracked by Parried Bolts (×2.5 DMG)</span></div>
+  </section>
+
+  <aside id="hud-left" class="scol lcol">
+    <section class="pcard">
+      <div class="chead"><span class="cbadge bn">FORGE RELICS</span><span id="relic-count" class="ccnt">0/12</span></div>
+      <div id="relic-list" class="ilist"></div>
+    </section>
+    <section class="pcard">
+      <div class="chead"><span class="cbadge bg">FOUNDRY VOWS</span><span id="vow-wager" class="ccnt wtag">×1.0</span></div>
+      <div id="vow-list" class="ilist"></div>
+    </section>
+  </aside>
+
+  <aside id="hud-right" class="scol rcol">
+    <section class="pcard">
+      <div class="chead"><span id="threats-badge" class="cbadge bn">THREATS · WAVE 1</span></div>
+      <div id="threat-list" class="ilist"></div>
+    </section>
+  </aside>
+
+  <footer id="hud-bottom" class="pbar bot-bar">
+    <div class="row abgrp">
+      <div id="ab-strike" class="abcard active">
+        <div class="abtop"><span class="kc">LMB</span><span class="kc">Space</span><span class="abn">BELL STRIKE · PARRY</span></div>
+        <div class="abbar"><div id="ab-strike-fill" class="abfill sfill"></div></div>
+      </div>
+      <div id="ab-dash" class="abcard">
+        <div class="abtop"><span class="kc">RMB</span><span class="kc">Shift</span><span class="abn">BLINK-DASH</span><span id="dash-pips" class="dpips">●●</span></div>
+        <div class="abbar"><div id="ab-dash-fill" class="abfill dfill"></div></div>
+      </div>
+      <div id="ab-bell" class="abcard bcard">
+        <div class="abtop"><span class="kc">E</span><span class="kc">F</span><span class="abn">TOLL THE BELL</span><span id="bell-pct" class="bpct">0%</span></div>
+        <div class="abbar"><div id="ab-bell-fill" class="abfill blfill"></div></div>
+      </div>
+    </div>
+    <div class="row dright">
+      <div class="rbox">
+        <div class="rhead"><span>RISK MULT</span><strong id="dock-risk">×1.0</strong></div>
+        <div class="btrk rtrk"><div id="dock-risk-fill" class="bfill rfill"></div></div>
+      </div>
+      <div class="row hkeys">
+        <button id="btn-pause" class="dbtn" type="button"><span class="kc">P</span> PAUSE</button>
+        <button id="btn-mute" class="dbtn" type="button"><span class="kc">M</span> SOUND</button>
+        <button id="btn-restart" class="dbtn brest" type="button"><span class="kc">R</span> INSTANT RESTART</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modal-title" class="oback">
+    <div class="pmodal tmodal">
+      <div class="teye">HAND-INKED BELLFOUNDRY ACTION ARCADE</div>
+      <h1 class="glogo">CINDERBELL</h1>
+      <p class="ttag">Strike at the lethal moment. Reflect incoming fire as piercing <strong>Resonance Bolts</strong>. Skim bullets to feed your Risk Multiplier.</p>
+      <div class="tpillars">
+        <div class="pil"><strong>PERFECT PARRY</strong><span>Click / Space reflects shots at 2.5× speed &amp; cracks Anvil armor</span></div>
+        <div class="pil"><strong>GRAZE RING</strong><span>Skim within 28px for ×8.0 Risk &amp; timed Gold Ingots</span></div>
+        <div class="pil"><strong>FOUNDRY WAGER</strong><span>Between waves, bet safe or take 1-HP ×4.0 Crucible Gambit</span></div>
+      </div>
+      <button id="btn-play" class="cta pcta" type="button">RING THE BELL · START [ENTER / SPACE]</button>
+      <div class="tkeys">
+        <span><kbd>WASD</kbd> Move</span><span><kbd>Mouse</kbd> Aim</span><span><kbd>Click</kbd>/<kbd>Space</kbd> Parry</span>
+        <span><kbd>RMB</kbd>/<kbd>Shift</kbd> Blink-Dash</span><span><kbd>E</kbd>/<kbd>F</kbd> Toll Super</span><span><kbd>R</kbd> Restart</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-wager" class="oback hidden">
+    <div class="pmodal wmodal">
+      <div class="whead">
+        <div>
+          <div class="weye" id="wager-clear-title">WAVE 5 CLEARED · FOUNDRY TEMPERING</div>
+          <h2 class="wtitle">FOUNDRY WAGER · PICK 1 OF 3</h2>
+        </div>
+        <div class="wbreak" id="wager-breakdown"></div>
+      </div>
+      <div id="wager-next-bar" class="wnext"></div>
+      <div id="wager-cards" class="wcards"></div>
+      <div class="wfoot">
+        <div class="armstrip"><span class="armlbl">RELIC ARMORY</span><div id="wager-armory" class="armpills"></div></div>
+        <div class="whint">Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>3</kbd> to accept wager &amp; enter next wave</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-pause" class="oback hidden">
+    <div class="pmodal psmodal">
+      <h2 class="wtitle">FOUNDRY PAUSED</h2>
+      <p class="pssub">Take a breath — the crucible holds its heat.</p>
+      <div class="psbtns">
+        <button id="btn-resume" class="cta pcta" type="button">RESUME [P / ESC]</button>
+        <button id="btn-pause-restart" class="cta scta" type="button">INSTANT RESTART [R]</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-gameover" class="oback hidden">
+    <div class="pmodal gomodal">
+      <div class="gotop">
+        <div>
+          <div class="goeye">RUN COMPLETE · FOUNDRY LEDGER</div>
+          <div class="gorow"><h2 class="gohd">GAME OVER</h2><span id="go-rank-badge" class="gorank">RANK S · NEW HIGH SCORE</span></div>
+        </div>
+        <div class="gofinal"><div class="goflbl">FINAL SCORE</div><div id="go-final-score" class="gofval">614,920</div></div>
+      </div>
+      <div id="go-cause-banner" class="gocause">
+        <span class="ctag">CAUSE OF DEATH</span>
+        <div><div id="go-cause-main" class="cmain"></div><div id="go-cause-detail" class="cdet"></div></div>
+      </div>
+      <div class="gogrid">
+        <div class="gopan">
+          <div class="phead"><span class="cbadge bc">FATAL MOMENT · KILL-CAM</span><span id="go-killcam-meta" class="pmeta">WAVE 6</span></div>
+          <div class="kcframe"><canvas id="killcam-canvas" width="340" height="172"></canvas></div>
+          <div id="go-stats-strip" class="gostats"></div>
+        </div>
+        <div class="gopan">
+          <div class="phead"><span class="cbadge bn">WAVE SCORE &amp; RISK CURVE</span><span class="pmeta">Score (L) · Risk (R)</span></div>
+          <canvas id="sparkline-canvas" width="330" height="162"></canvas>
+          <div class="cleg"><span><i class="ldot lg"></i>Cumulative Score</span><span><i class="ldot lr"></i>Peak Risk (×1–×8)</span></div>
+        </div>
+        <div class="gopan">
+          <div class="phead"><span class="cbadge bgo">FOUNDRY HALL · TOP 5</span><span class="pmeta">LOCAL RECORD</span></div>
+          <ol id="go-leaderboard" class="lblist"></ol>
+          <div id="go-initials-row" class="inrow">
+            <label for="initials-input">INITIALS</label>
+            <input id="initials-input" type="text" maxlength="3" value="NFD" aria-label="Arcade Initials" />
+            <button id="btn-save-initials" class="msave" type="button">STAMP</button>
+          </div>
+        </div>
+      </div>
+      <button id="btn-go-restart" class="cta rcta" type="button">PRESS [R] TO RESTART INSTANTLY</button>
+    </div>
+  </div>
+</div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
