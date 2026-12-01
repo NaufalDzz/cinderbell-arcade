@@ -1,3 +1,9 @@
+[![make.fun · best-arcade-game-20261201-2000](https://make.fun/badge/best-arcade-game-20261201-2000.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![rank](https://make.fun/badge/best-arcade-game-20261201-2000/NaufalDzz/cinderbell-arcade/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+[![reward](https://make.fun/badge/best-arcade-game-20261201-2000/NaufalDzz/cinderbell-arcade/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
+
+Built for [Make the best arcade game](https://make.fun/bounty/best-arcade-game-20261201-2000) on [make.fun](https://make.fun).
+
 # CINDERBELL
 
 A hand-inked bellfoundry action-arcade game built with vanilla HTML5 Canvas, ES modules, and procedural WebAudio — 100% offline with zero external assets or dependencies.
