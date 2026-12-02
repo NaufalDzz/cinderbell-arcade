@@ -1,9 +1,10 @@
-// CINDERBELL — Hand-inked bellfoundry action-arcade entry (Node 22, standard library only).
+// CINDERBELL — Harmonic Crucible Bellfoundry Action Arcade (Node 22, standard library only).
 // Copies the offline browser game in game/ and its 4 real-engine screenshots in screenshots/ to
 // /output (or MAKEFUN_OUTPUT_DIR) and builds /output/dossier.json via the vendored make.fun lib.
-// Features: Perfect Parry reflections with hit-stop starbursts, Graze Ring risk multiplier,
-// between-wave Foundry Wagers + 12 Forge Relics, 8 enemy archetypes, 3 multi-phase bosses,
-// procedural WebAudio bronze bells, instant [R] restart, and Kill-Cam Game Over telemetry.
+// Features: 3 physical Resonant Bronze Bells with Perfect Parry Harmonic Chain Lightning that
+// shatters bullets & quenches Molten Crucible Floor Lanes, Graze Overdrive x8.0 Heat, 16 Forge Relics
+// across 4 Forge Sets (2pc/3pc bonuses), between-wave Foundry Wagers, 8 enemies, 3 multi-phase bosses,
+// procedural WebAudio bronze bells, instant playable boot & [R] retry, and Kill-Cam Telemetry Debrief.
 //
 // Serve locally with `node serve.ts`, then open http://localhost:8080.
 // Build dossier locally:
