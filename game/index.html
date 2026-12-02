@@ -3,80 +3,62 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CINDERBELL — Harmonic Crucible Action Arcade</title>
+<title>CINDERBELL — Cathedral Bellfoundry Action Arcade</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23ffd86b'/></svg>" />
 <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
 <div id="viewport"><div id="stage" class="arcade-stage" role="application" aria-label="CINDERBELL Arcade Game">
-  <canvas id="game-canvas" width="1280" height="800"></canvas>
-  <header id="hud-top" class="edge-bar top-bar">
-    <div class="tb wave-blk"><div class="wave-title" id="hud-wave">WAVE 1/10</div><div class="wave-sub" id="hud-sub">Kindling Nave · ×1.0</div></div>
-    <div class="tdiv"></div>
-    <div class="tb lives-blk">
-      <div class="row"><span class="mlbl">HULL</span><span id="hud-hearts" class="hearts">♥♥♥</span><span id="hud-credits" class="cred">CREDITS 03</span></div>
-      <div class="rpills"><span class="pill pg">PARRY</span><span>rings 3 Bells &amp; shatters fire</span><span class="pill pc">GRAZE</span><span>builds ×8.0 Heat</span></div>
-    </div>
-    <div class="tdiv"></div>
-    <div class="tb meter-blk">
-      <div class="row"><span class="mlbl">CHAIN</span><span id="hud-chain" class="cval">×1</span><span class="mlbl" style="margin-left:10px">WAVE</span><div class="btrk wtrk"><div id="hud-wave-bar" class="bfill wfill"></div></div></div>
-      <div class="msub">STRIKE BELLS TO QUENCH MOLTEN LANES</div>
-    </div>
-    <div class="tdiv"></div>
-    <div class="tb score-blk">
-      <div class="sline"><span id="hud-heat" class="hbadge">×1.0</span><span class="slbl">SCORE</span><span id="hud-score" class="sval">0</span></div>
-      <div class="bline">BEST <span id="hud-best">612,400</span></div>
-    </div>
-  </header>
-  <section id="hud-boss" class="boss-plate hidden">
-    <div class="brow"><span id="boss-name" class="btag">THE CLAPPER COLOSSUS — PHASE II</span><div class="bhptrk"><div id="boss-hp-fill" class="bhpfill"></div><div class="bnotch" style="left:33.3%"></div><div class="bnotch" style="left:66.6%"></div></div></div>
-    <div class="bsub"><span id="boss-phase" class="bphase">PHASE II · CRUCIBLE POUR</span><span id="boss-desc" class="bdesc">NEXT: CLAPPER LANCE · PARRYABLE</span></div>
-  </section>
-  <div id="relic-ribbon" class="relic-ribbon hidden"></div>
-  <footer id="hud-bottom" class="edge-bar bot-bar">
-    <div class="row abgrp">
-      <div id="ab-strike" class="abcard"><div class="abtop"><span class="kc">LMB</span><span class="kc">Space</span><span class="abn">BELL PARRY</span></div><div class="abbar"><div id="ab-strike-fill" class="abfill sfill"></div></div></div>
-      <div id="ab-dash" class="abcard"><div class="abtop"><span class="kc">RMB</span><span class="kc">Shift</span><span class="abn">BLINK-DASH</span><span id="dash-pips" class="dpips">●●</span></div><div class="abbar"><div id="ab-dash-fill" class="abfill dfill"></div></div></div>
-      <div id="ab-bell" class="abcard bcard"><div class="abtop"><span class="kc">E</span><span class="kc">F</span><span class="abn">TOLL GREAT BELL</span><span id="bell-pct" class="bpct">45%</span></div><div class="abbar"><div id="ab-bell-fill" class="abfill blfill"></div></div></div>
-    </div>
-    <div class="row dright">
-      <div class="rbox"><div class="rhead"><span>HEAT MULT</span><strong id="dock-heat">×1.0</strong></div><div class="btrk rtrk"><div id="dock-heat-fill" class="bfill rfill"></div></div></div>
-      <div class="row hkeys">
-        <button id="btn-pause" class="dbtn" type="button">P PAUSE</button>
-        <button id="btn-mute" class="dbtn" type="button">M SOUND</button>
-        <button id="btn-restart" class="dbtn brest" type="button">R RETRY</button>
-      </div>
-    </div>
-  </footer>
-  <div id="modal-wager" class="oback hidden">
-    <div class="fmodal wmodal">
-      <div class="whead"><div><div class="weye" id="wager-clear-title">WAVE 6 CLEARED · FLAWLESS TEMPER BONUS!</div><h2 class="wtitle">FOUNDRY WAGER · PICK 1 OF 3</h2></div><div class="wbreak" id="wager-breakdown"></div></div>
-      <div class="wprog-bar"><span id="wager-progress" class="wprog">WAVE 6/10 · 3/16 RELICS · RESONANCE 2/3</span><span class="whint">PRESS <kbd>1</kbd>, <kbd>2</kbd>, OR <kbd>3</kbd> TO COMMIT WAGER</span></div>
-      <div id="wager-cards" class="wcards"></div>
-    </div>
-  </div>
-  <div id="modal-pause" class="oback hidden">
-    <div class="fmodal psmodal">
-      <h2 class="wtitle">FOUNDRY PAUSED</h2>
-      <p class="pssub">The crucible holds its heat. Press [P] or [ESC] to resume.</p>
-      <div class="psbtns"><button id="btn-resume" class="cta pcta" type="button">RESUME [P / ESC]</button><button id="btn-pause-restart" class="cta scta" type="button">INSTANT RETRY [R]</button></div>
-    </div>
-  </div>
-  <div id="modal-gameover" class="oback hidden">
-    <div class="fmodal gomodal">
-      <div class="gotop">
-        <div><div class="goeye">RUN TELEMETRY DEBRIEF · BELLFOUNDRY LEDGER</div><div class="gorow"><h2 class="gohd">GAME OVER</h2><span id="go-rank-badge" class="gorank">A+ · MASTER BELLSMITH</span></div></div>
-        <div class="gofinal"><div class="goflbl">FINAL SCORE</div><div id="go-final-score" class="gofval">648,920</div></div>
-      </div>
-      <div id="go-cause-banner" class="gocause"><span class="ctag">CAUSE OF DEATH</span><div><div id="go-cause-main" class="cmain"></div><div id="go-cause-detail" class="cdet"></div></div></div>
-      <div class="gogrid">
-        <div class="gopan"><div class="phead"><span class="cbadge bc">KILL-CAM FREEZE</span><span id="go-killcam-meta" class="pmeta">WAVE 7</span></div><div class="kcframe"><canvas id="killcam-canvas" width="356" height="176"></canvas></div><div id="go-stats-strip" class="gostats"></div></div>
-        <div class="gopan"><div class="phead"><span class="cbadge bn">WAVE TELEMETRY CHART</span><span class="pmeta">Score (L) · Heat (R)</span></div><canvas id="sparkline-canvas" width="350" height="182"></canvas><div class="cleg"><span><i class="ldot lg"></i>Cumulative Score</span><span><i class="ldot lr"></i>Peak Heat (×1–×8)</span></div></div>
-        <div class="gopan"><div class="phead"><span class="cbadge bgo">BELLSMITH HALL · TOP 5</span><span class="pmeta">LOCAL RECORD</span></div><ol id="go-leaderboard" class="lblist"></ol><div class="inrow"><label for="initials-input">INITIALS</label><input id="initials-input" type="text" maxlength="3" value="NFD" aria-label="Arcade Initials" /><button id="btn-save-initials" class="msave" type="button">STAMP</button></div></div>
-      </div>
-      <button id="btn-go-restart" class="cta rcta" type="button">[R] INSTANT RETRY</button>
-    </div>
-  </div>
+<canvas id="game-canvas" width="1280" height="800"></canvas>
+<header id="hud-top" class="edge-bar top-bar">
+<div class="tb wave-blk"><div class="wave-title" id="hud-wave">WAVE 1/10</div><div class="wave-sub" id="hud-sub">KINDLING NAVE · ×1.0</div></div>
+<div class="tdiv"></div>
+<div class="tb lives-blk"><div class="row"><span class="mlbl">HULL</span><span id="hud-hearts" class="hearts">♥♥♥</span><span id="hud-credits" class="cred">CR 03</span></div><div class="wprow"><span class="mlbl">WAVE</span><div class="btrk wtrk"><div id="hud-wave-bar" class="bfill wfill"></div></div></div></div>
+<div class="tdiv"></div>
+<div class="hero-metrics"><span id="hud-heat" class="hbadge">×1.0 HEAT</span><span id="hud-chain" class="cbadge-hud">CHAIN 1</span></div>
+<div class="tdiv"></div>
+<div class="tb score-blk"><div class="sline"><span class="slbl">SCORE</span><span id="hud-score" class="sval">0</span></div><div class="bline">BEST <span id="hud-best">612,400</span></div></div>
+</header>
+<section id="hud-boss" class="boss-plate hidden">
+<div class="brow"><span id="boss-name" class="btag">THE CLAPPER COLOSSUS · PHASE II</span><div class="bhptrk"><div id="boss-hp-fill" class="bhpfill"></div><div class="bnotch" style="left:33.3%"></div><div class="bnotch" style="left:66.6%"></div></div></div>
+<div class="bsub"><span id="boss-phase" class="bphase">PHASE II · CRUCIBLE POUR</span><span id="boss-desc" class="bdesc">PARRY BRONZE ORBS TO CRACK FURNACE CORE</span></div>
+</section>
+<div id="relic-ribbon" class="relic-ribbon hidden"></div>
+<footer id="hud-bottom" class="edge-bar bot-bar">
+<div class="row abgrp">
+<div id="ab-strike" class="abcard"><div class="abtop"><span class="kc">LMB</span><span class="kc">Space</span><span class="abn">BELL PARRY</span></div><div class="abbar"><div id="ab-strike-fill" class="abfill sfill"></div></div></div>
+<div id="ab-dash" class="abcard"><div class="abtop"><span class="kc">RMB</span><span class="kc">Shift</span><span class="abn">BLINK-DASH</span><span id="dash-pips" class="dpips">●●</span></div><div class="abbar"><div id="ab-dash-fill" class="abfill dfill"></div></div></div>
+<div id="ab-bell" class="abcard bcard"><div class="abtop"><span class="kc">E</span><span class="kc">F</span><span class="abn">GREAT BELL TOLL</span><span id="bell-pct" class="bpct">45%</span></div><div class="abbar"><div id="ab-bell-fill" class="abfill blfill"></div></div></div>
+</div>
+<div class="row dright">
+<div class="rbox"><div class="rhead"><span>HEAT</span><strong id="dock-heat">×1.0</strong></div><div class="btrk rtrk"><div id="dock-heat-fill" class="bfill rfill"></div></div></div>
+<div class="row hkeys"><button id="btn-pause" class="dbtn" type="button">P PAUSE</button><button id="btn-mute" class="dbtn" type="button">M SOUND</button><button id="btn-restart" class="dbtn brest" type="button">R RETRY</button></div>
+</div>
+</footer>
+<div id="modal-wager" class="oback wager-back hidden">
+<div class="fmodal wmodal">
+<div class="whead"><div><div class="weye" id="wager-clear-title">WAVE 6 CLEARED · FLAWLESS TEMPER BONUS</div><h2 class="wtitle">FOUNDRY WAGER ALTAR · PICK 1 OF 3</h2></div><div class="wbreak" id="wager-breakdown"></div></div>
+<div id="wager-cards" class="wcards"></div>
+<div class="wfoot">PRESS <kbd>1</kbd> SAFE TEMPER · <kbd>2</kbd> OVERCLOCK · <kbd>3</kbd> BLOOD TOLL</div>
+</div>
+</div>
+<div id="modal-pause" class="oback hidden">
+<div class="fmodal psmodal"><h2 class="wtitle">FOUNDRY PAUSED</h2><p class="pssub">The crucible holds its heat. Press [P] or [ESC] to resume.</p><div class="psbtns"><button id="btn-resume" class="cta pcta" type="button">RESUME [P / ESC]</button><button id="btn-pause-restart" class="cta scta" type="button">INSTANT RETRY [R]</button></div></div>
+</div>
+<div id="modal-gameover" class="oback debrief-back hidden">
+<div class="fmodal gomodal">
+<div class="gotop">
+<div class="goseal-wrap"><div id="go-rank-seal" class="goseal"></div><div><div class="goeye">BELLFOUNDRY BLACK-BOX TELEMETRY</div><div class="gorow"><h2 class="go-over">GAME OVER</h2><span class="gohd" id="go-rank-title">S+ · GRAND BELLSMITH</span></div><div id="go-cause-main" class="cmain">FATAL: SERAPH LANCE — MISSED PARRY BY 28ms</div></div></div>
+<div class="gofinal"><div class="gof-hd"><span id="go-new-best" class="nb-tag">NEW BEST!</span><span class="goflbl">FINAL SCORE</span></div><div id="go-final-score" class="gofval">942,680</div><div id="go-cause-detail" class="cdet"></div></div>
+</div>
+<div class="gogrid">
+<div class="gopan"><div class="phead"><span class="cbadge bc">KILL-CAM FREEZE</span><span id="go-killcam-meta" class="pmeta">WAVE 9 · SLOW-MO</span></div><div class="kcframe"><canvas id="killcam-canvas" width="440" height="232"></canvas></div><div id="go-stats-strip" class="gostats"></div></div>
+<div class="gopan"><div class="phead"><span class="cbadge bn">HEAT &amp; SCORE CURVE</span><span class="pmeta">Gold Score · Cyan Heat</span></div><canvas id="sparkline-canvas" width="380" height="240"></canvas><div class="cleg"><span><i class="ldot lg"></i>Score Curve</span><span><i class="ldot lc"></i>Heat Multiplier (×1–×9)</span></div></div>
+<div class="gopan"><div class="phead"><span class="cbadge bgo">BELLSMITH HALL · TOP 5</span><span class="pmeta">LOCAL</span></div><ol id="go-leaderboard" class="lblist"></ol><div class="inrow"><label for="initials-input">TAG</label><input id="initials-input" type="text" maxlength="3" value="NFD" aria-label="Arcade Initials" /><button id="btn-save-initials" class="msave" type="button">STAMP</button></div></div>
+</div>
+<button id="btn-go-restart" class="cta rcta" type="button">[R] INSTANT RETRY — REIGNITE THE CRUCIBLE</button>
+</div>
+</div>
 </div></div>
 <script type="module" src="./src/main.js"></script>
 </body>

@@ -1,115 +1,64 @@
-// Post-run Debrief: Kill-Cam freeze-frame stats, dual-axis Wave Telemetry Chart, Medal Grade, and Top-5 Hall.
-
+// Post-run Debrief: prominent GAME OVER, glowing S+ Seal, Kill-Cam, Gold/Cyan Telemetry Curve, Bellsmith Hall.
 import { medalGrade } from './constants.js';
+import { debriefRankSealSvg } from './wager-emblem-art.js';
 
 export function renderDebriefModal(engine) {
-  const p = engine.player;
-  const cause = engine.causeOfDeath || { source: 'CLAPPER LANCE', timing: '28ms LATE ON PARRY', detail: '28ms LATE ON PARRY · Blink-Dash [Shift] crosses active beams!', wave: engine.wave };
-  const grade = medalGrade(engine.score);
-  const parryPct = p.parries > 0 ? Math.min(99, Math.round((p.parries / Math.max(p.parries, (p.parryAttempts || p.parries) + 3)) * 100)) : 0;
+  const p = engine.player, grade = medalGrade(engine.score);
+  const cause = engine.causeOfDeath || { source: 'SERAPH LANCE', timing: 'MISSED PARRY BY 28ms', detail: 'Blink-Dash [Shift / RMB] crosses active beams!', wave: engine.wave };
+  const pct = p.parries > 0 ? Math.min(99, Math.round((p.parries / Math.max(p.parries, (p.parryAttempts || p.parries) + 3)) * 100)) : 0;
 
-  setTxt('go-final-score', engine.score.toLocaleString());
-  setTxt('go-rank-badge', `${grade.code} · ${grade.title}${engine.newHighScore ? ' · NEW BEST!' : ''}`);
-  setTxt('go-cause-main', `FATAL: ${cause.source} — ${cause.timing}`);
-  setTxt('go-cause-detail', cause.detail);
-  setTxt('go-killcam-meta', `WAVE ${cause.wave || engine.wave} · FREEZE FRAME`);
+  txt('go-final-score', engine.score.toLocaleString());
+  txt('go-rank-title', `${grade.code}-RANK · ${grade.title}${engine.newHighScore ? ' · NEW #1!' : ''}`);
+  txt('go-cause-main', `FATAL: ${cause.source} — ${cause.timing}`);
+  txt('go-cause-detail', cause.detail);
+  txt('go-killcam-meta', `WAVE ${cause.wave || engine.wave} · SLOW-MO`);
 
-  const statsEl = document.getElementById('go-stats-strip');
-  if (statsEl) {
-    statsEl.innerHTML =
-      `<div class="gs"><span>PARRY %</span><strong>${parryPct}% (${p.parries})</strong></div>` +
-      `<div class="gs"><span>GRAZE SPARKS</span><strong>${p.grazes}</strong></div>` +
-      `<div class="gs"><span>PEAK HEAT</span><strong>×${p.peakHeat.toFixed(1)}</strong></div>` +
-      `<div class="gs"><span>VS BEST</span><strong>${engine.newHighScore ? '+NEW #1' : `-${(engine.bestScore() - engine.score).toLocaleString()}`}</strong></div>`;
-  }
-
-  const lbEl = document.getElementById('go-leaderboard');
-  if (lbEl) {
-    lbEl.innerHTML = engine.leaderboard.map((r, i) => `
-      <li class="${r.isCurrent ? 'cur' : ''}">
-        <span class="lbr">#${i + 1}</span>
-        <span class="lbi">${r.initials}</span>
-        <span class="lbs">${r.score.toLocaleString()}</span>
-        <span class="lbw">W${r.wave} · ${r.grade || 'A'}</span>
-      </li>`).join('');
-  }
-
+  const seal = document.getElementById('go-rank-seal');
+  if (seal) seal.innerHTML = debriefRankSealSvg(grade.code, grade.title);
+  const st = document.getElementById('go-stats-strip');
+  if (st) st.innerHTML = [['PARRY %', `${pct}%`], ['GRAZES', p.grazes], ['PEAK HEAT', `×${p.peakHeat.toFixed(1)}`], ['CHAIN', `×${p.chain}`]].map(([k, v]) => `<div class="gs"><span>${k}</span><strong>${v}</strong></div>`).join('');
+  const nb = document.getElementById('go-new-best');
+  if (nb) nb.classList.toggle('hidden', !engine.newHighScore);
+  const lb = document.getElementById('go-leaderboard');
+  if (lb) lb.innerHTML = engine.leaderboard.map((r, i) => `<li class="${r.isCurrent ? 'cur' : ''}"><span class="lbr ${i < 3 ? `rm-${i + 1}` : ''}">#${i + 1}</span><span class="lbi">${r.initials}</span><span class="lbs">${r.score.toLocaleString()}</span><span class="lbw">W${r.wave} · ${r.grade || 'S'}</span></li>`).join('');
   drawTelemetryChart(document.getElementById('sparkline-canvas'), engine.waveHistory);
 }
 
 export function drawTelemetryChart(canvas, history) {
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+  const bg = ctx.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, '#221622'); bg.addColorStop(1, '#120d16');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-  // Dark slate chart backdrop.
-  ctx.fillStyle = '#0f1422';
-  ctx.fillRect(0, 0, w, h);
-
-  const pts = history && history.length ? history : [{ wave: 1, score: 42000, peakHeat: 2.8 }];
-  const padL = 44, padR = 36, padT = 30, padB = 26;
-  const gw = w - padL - padR, gh = h - padT - padB;
+  const pts = history?.length ? history : [{ wave: 1, score: 48000, peakHeat: 2.8 }];
+  const pL = 50, pR = 40, pT = 26, pB = 30, gw = w - pL - pR, gh = h - pT - pB;
   const maxS = Math.max(100000, ...pts.map((d) => d.score));
-
-  // Horizontal grid lines + dual-axis labels (Left = Score, Right = Heat x1..x8).
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.14)';
-  ctx.lineWidth = 1;
-  ctx.font = '700 10px system-ui, sans-serif';
+  ctx.strokeStyle = 'rgba(255,216,107,.22)'; ctx.lineWidth = 1.2; ctx.font = '800 11px system-ui,sans-serif';
   for (let i = 0; i <= 3; i++) {
-    const y = padT + (gh * i) / 3;
-    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-    const sVal = Math.round(((maxS * (3 - i)) / 3) / 1000);
-    ctx.fillStyle = '#ffd86b'; ctx.textAlign = 'right';
-    ctx.fillText(`${sVal}k`, padL - 6, y + 3);
-    const hVal = (8 - i * 2.33).toFixed(0);
-    ctx.fillStyle = '#ff6b4a'; ctx.textAlign = 'left';
-    ctx.fillText(`×${Math.max(1, Number(hVal))}`, w - padR + 6, y + 3);
+    const y = pT + (gh * i) / 3;
+    ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(w - pR, y); ctx.stroke();
+    ctx.fillStyle = '#ffe680'; ctx.textAlign = 'right'; ctx.fillText(`${Math.round(((maxS * (3 - i)) / 3) / 1000)}k`, pL - 7, y + 4);
+    ctx.fillStyle = '#68fff4'; ctx.textAlign = 'left'; ctx.fillText(`×${Math.max(1, Math.round(9 - i * 2.66))}`, w - pR + 7, y + 4);
   }
+  const xOf = (i) => pL + (pts.length === 1 ? gw * 0.5 : (i / (pts.length - 1)) * gw);
+  const yS = (s) => pT + gh - (s / maxS) * gh, yH = (ht) => pT + gh - (Math.max(0, ht - 1) / 8) * gh;
 
-  const xOf = (idx) => padL + (pts.length === 1 ? gw * 0.5 : (idx / (pts.length - 1)) * gw);
-  const yScore = (s) => padT + gh - (s / maxS) * gh;
-  const yHeat = (ht) => padT + gh - (Math.max(0, ht - 1) / 7) * gh;
+  const ag = ctx.createLinearGradient(0, pT, 0, pT + gh); ag.addColorStop(0, 'rgba(255,220,102,.42)'); ag.addColorStop(1, 'rgba(255,152,38,.05)');
+  ctx.fillStyle = ag; ctx.beginPath(); ctx.moveTo(xOf(0), pT + gh); pts.forEach((d, i) => ctx.lineTo(xOf(i), yS(d.score))); ctx.lineTo(xOf(pts.length - 1), pT + gh); ctx.closePath(); ctx.fill();
 
-  // Score area fill + bright gold polyline.
-  ctx.fillStyle = 'rgba(255, 216, 107, 0.14)';
-  ctx.beginPath();
-  ctx.moveTo(xOf(0), padT + gh);
-  pts.forEach((d, i) => ctx.lineTo(xOf(i), yScore(d.score)));
-  ctx.lineTo(xOf(pts.length - 1), padT + gh);
-  ctx.closePath(); ctx.fill();
-
-  ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 2.8;
-  ctx.beginPath();
-  pts.forEach((d, i) => (i === 0 ? ctx.moveTo(xOf(i), yScore(d.score)) : ctx.lineTo(xOf(i), yScore(d.score))));
-  ctx.stroke();
-
-  // Heat Multiplier dashed crimson-orange line.
-  ctx.strokeStyle = '#ff6242'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
-  ctx.beginPath();
-  pts.forEach((d, i) => (i === 0 ? ctx.moveTo(xOf(i), yHeat(d.peakHeat)) : ctx.lineTo(xOf(i), yHeat(d.peakHeat))));
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Wave X-axis markers & nodes.
+  for (const [fn, glow, col, w1, w2] of [[(d) => yS(d.score), 'rgba(255,216,96,.42)', '#ffe478', 9, 3.8], [(d) => yH(d.peakHeat), 'rgba(78,242,228,.38)', '#5cf7ea', 8, 3.4]]) {
+    ctx.beginPath(); pts.forEach((d, i) => (i ? ctx.lineTo(xOf(i), fn(d)) : ctx.moveTo(xOf(i), fn(d))));
+    ctx.strokeStyle = glow; ctx.lineWidth = w1; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = w2; ctx.stroke();
+  }
   pts.forEach((d, i) => {
-    const x = xOf(i);
-    ctx.fillStyle = '#ffd86b'; ctx.beginPath(); ctx.arc(x, yScore(d.score), 3.6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ff6242'; ctx.beginPath(); ctx.arc(x, yHeat(d.peakHeat), 3.2, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#a8b6cf'; ctx.textAlign = 'center';
-    ctx.fillText(`W${d.wave}`, x, h - 8);
+    const x = xOf(i); ctx.strokeStyle = '#090b12'; ctx.lineWidth = 1.6;
+    ctx.fillStyle = '#fff8c8'; ctx.beginPath(); ctx.arc(x, yS(d.score), 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#74fff4'; ctx.beginPath(); ctx.arc(x, yH(d.peakHeat), 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#dfd2bc'; ctx.textAlign = 'center'; ctx.fillText(`W${d.wave}`, x, h - 9);
   });
-
-  // Fatal wave callout badge at end of curve.
-  const last = pts[pts.length - 1];
-  const fx = xOf(pts.length - 1), fy = Math.min(yScore(last.score), yHeat(last.peakHeat));
-  ctx.fillStyle = '#d92d3b';
-  ctx.fillRect(Math.min(w - padR - 62, fx - 34), Math.max(4, fy - 22), 62, 15);
-  ctx.fillStyle = '#ffffff'; ctx.font = '800 9px system-ui, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(`FATAL W${last.wave}`, Math.min(w - padR - 62, fx - 34) + 31, Math.max(4, fy - 22) + 11);
+  const last = pts[pts.length - 1], bx = Math.min(w - pR - 74, xOf(pts.length - 1) - 38), by = Math.max(4, Math.min(yS(last.score), yH(last.peakHeat)) - 24);
+  ctx.fillStyle = '#e0313d'; ctx.beginPath(); ctx.roundRect(bx, by, 72, 18, 4); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '900 10px system-ui,sans-serif'; ctx.fillText(`FATAL W${last.wave}`, bx + 36, by + 13);
 }
-
-function setTxt(id, val) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = String(val);
-}
+function txt(id, v) { const el = document.getElementById(id); if (el) el.textContent = String(v); }
